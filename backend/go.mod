@@ -1,4 +1,4 @@
-module land-clearance-management/backend
+module clean-architecture-starter/backend
 
 go 1.27.4
 

@@ -4,8 +4,8 @@ import { Providers } from './providers';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Land Clearance Management',
-  description: 'Hệ thống Quản lý Giải phóng Mặt bằng',
+  title: 'Clean Architecture Starter',
+  description: 'Go Clean Architecture + Next.js Feature-Based starter',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

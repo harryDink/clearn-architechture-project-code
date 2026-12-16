@@ -1,6 +1,9 @@
-# Land Clearance Management (Hệ thống Quản lý Giải phóng Mặt bằng)
+# Clean Architecture Starter (Go + Next.js)
 
-Hệ thống quản lý công tác **Giải phóng Mặt bằng (GPMB)**, được xây dựng theo kiến trúc tách biệt hoàn toàn giữa **Backend Go (Clean Architecture)** và **Frontend Next.js (Feature-Based Architecture)**, vận hành theo quy trình **Spec Kit** (Contract-First & Unit Test bắt buộc).
+Bộ khung (template) dùng chung để khởi tạo dự án mới với kiến trúc đã được chuẩn hoá sẵn:
+**Backend Go theo Clean Architecture** và **Frontend Next.js theo Feature-Based Architecture**, vận hành theo quy trình **Spec Kit** (Contract-First, bắt buộc Unit Test).
+
+Repository này **không gắn với nghiệp vụ cụ thể nào**. Nó chỉ chứa phần nền tảng (cấu hình, server, logger, middleware, HTTP client, kiểm tra ranh giới kiến trúc, CI) để mỗi dự án mới chỉ cần thêm module nghiệp vụ của riêng mình.
 
 ---
 
@@ -9,13 +12,13 @@ Hệ thống quản lý công tác **Giải phóng Mặt bằng (GPMB)**, đư�
 ```mermaid
 flowchart LR
   subgraph FE["frontend/ (Next.js 16 — Feature-Based)"]
-    APP["src/app/ (Thin routes ≤ 80 dòng)"]
-    FEAT["src/features/<domain>/ (api, components, hooks, schemas, index.ts)"]
+    APP["src/app/ (Thin routes)"]
+    FEAT["src/features/<feature>/ (api, components, hooks, schemas, index.ts)"]
     SHARED["src/shared/ (ui, lib, http, env, msw)"]
     APP --> FEAT --> SHARED
   end
 
-  subgraph BE["backend/ (Go 1.27 — Clean Architecture)"]
+  subgraph BE["backend/ (Go — Clean Architecture)"]
     HDL["handler/ (Fiber v3)"]
     MAP["mapper/ (entity ⇄ dto)"]
     DTO["dto/"]
@@ -33,24 +36,28 @@ flowchart LR
   end
 
   DB[("PostgreSQL")]
-  MOCK["mockup/ (CHỈ ĐỌC — Nguyên mẫu nghiệp vụ & UI)"]
 
   FE <-->|"HTTP JSON /api/v1/... (camelCase)"| BE
   REPO --> DB
-  MOCK -.->|"Tham khảo khi migrate"| FE
-  MOCK -.->|"Tham khảo khi migrate"| BE
 ```
+
+### Nguyên tắc phụ thuộc
+
+- **Backend**: phụ thuộc chỉ hướng vào trong. `entity` là Go thuần, không biết gì về framework/DB. `usecase` định nghĩa *port* (interface) và `repository` hiện thực port đó. `handler` chỉ nhận/trả `dto`, chuyển đổi qua `mapper`.
+- **Frontend**: `app/` → `features/` → `shared/`, không có chiều ngược lại. Các feature **không import chéo nhau** và chỉ được dùng qua `index.ts` (public API). Quy tắc này được kiểm tra tự động bởi `frontend/tests/boundaries/`.
+
+Chi tiết đầy đủ nằm trong [Hiến pháp kiến trúc](.specify/memory/constitution.md).
 
 ---
 
-## 2. Công nghệ sử dụng (Tech Stack)
+## 2. Công nghệ sử dụng
 
-| Lớp | Công nghệ bắt buộc |
+| Lớp | Công nghệ |
 | --- | --- |
 | **Backend** | Go `1.27.4` (monolith 1 binary), Fiber v3, GORM, PostgreSQL, `go.uber.org/zap`, `golangci-lint` |
 | **Frontend** | Next.js 16 (App Router), React 19, TypeScript (`strict: true`), Tailwind CSS v4, shadcn/ui, `cva`, `lucide-react` |
 | **State & Form (FE)** | TanStack Query (server state), Zustand (client UI state), `nuqs` / `searchParams` (URL state), React Hook Form + Zod |
-| **Kiểm thử (Testing)** | Backend: `go test` (table-driven, coverage ≥ 80% cho `usecase/mapper/entity`) + integration test (`//go:build integration`); Frontend: Vitest + React Testing Library + MSW |
+| **Kiểm thử** | Backend: `go test` (table-driven, coverage ≥ 80% cho `usecase/mapper/entity`) + integration test (`//go:build integration`); Frontend: Vitest + React Testing Library + MSW |
 | **CI/CD** | GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)), Dependabot ([.github/dependabot.yml](.github/dependabot.yml)) |
 
 ---
@@ -58,32 +65,40 @@ flowchart LR
 ## 3. Cấu trúc Repository
 
 ```text
-land-clearance-management/
-├── AGENTS.md                  # Quy tắc gốc thống nhất cho AI (Single Source of Truth)
+clean-architecture-starter/
+├── AGENTS.md                  # Quy tắc vận hành cho AI (Single Source of Truth)
 ├── CLAUDE.md                  # Điểm vào cho Claude Code (tham chiếu AGENTS.md)
-├── .agents/skills/            # Skills cho Antigravity (Spec Kit + migrate-mockup-feature)
+├── .agents/skills/            # Skills cho Antigravity (Spec Kit)
 ├── .claude/skills/            # Skills đồng bộ cho Claude Code
 ├── .specify/                  # Spec Kit: Hiến pháp (constitution.md), templates, scripts
-├── .github/                   # CI/CD workflows (ci.yml) & dependabot.yml
-├── specs/                     # Đặc tả, plan, data-model, API contracts, tasks theo từng feature
-├── backend/                   # Ứng dụng Backend sản phẩm (Go Clean Architecture)
-├── frontend/                  # Ứng dụng Frontend sản phẩm (Next.js Feature-Based)
-└── mockup/                    # [CHỈ ĐỌC] Nguyên mẫu nghiệp vụ & UI GPMB dùng để tham khảo
+├── .github/                   # CI workflow & Dependabot
+├── specs/                     # Đặc tả, plan, data-model, contracts, tasks theo từng feature
+├── backend/
+│   ├── cmd/server/            # Entry point
+│   ├── internal/app/          # Khởi tạo & wiring ứng dụng
+│   ├── internal/config/       # Đọc cấu hình từ biến môi trường
+│   ├── internal/modules/      # Nơi đặt các module nghiệp vụ (entity/usecase/repository/handler/...)
+│   ├── migrations/            # Migration CSDL
+│   └── pkg/                   # Hạ tầng dùng chung: server, logger, middleware, database
+└── frontend/
+    ├── src/app/               # Routes mỏng (App Router)
+    ├── src/features/          # Mỗi feature một thư mục, public API qua index.ts
+    ├── src/shared/            # UI, lib, http, env, msw, stores, types, utils dùng chung
+    └── tests/boundaries/      # Kiểm tra ranh giới import giữa các lớp
 ```
 
-### Lưu ý về thư mục `mockup/` (CHỈ ĐỌC)
-- `mockup/` là nguyên mẫu prototype cũ chứa đầy đủ luồng nghiệp vụ GPMB: dự án (`du-an`), thửa đất (`thua-dat`), kiểm đếm (`kiem-dem`), kiểm kê chi tiết (`kiem-ke-chi-tiet`), phương án bồi thường (`phuong-an`), đơn giá bổ sung (`gia-bo-sung`), bản đồ (`ban-do`), văn bản & thư viện (`van-ban`, `thu-vien`), ý kiến & cổng người dân (`y-kien`, `cong-nguoi-dan`, `gui-dien-tu`), báo cáo & nhật ký (`bao-cao`, `nhat-ky`), trợ lý AI (`tro-ly-ai`).
-- **Quy định**: Chỉ đọc để tham khảo nghiệp vụ/UI khi xây dựng lại trên `backend/` và `frontend/`. **Không sửa code trong `mockup/`**, **không import từ `mockup/`**, và **không áp dụng `mockup/AI_RULES.md`**.
+`specs/001-project-foundation/` là đặc tả của chính phần nền tảng này, có thể dùng làm ví dụ mẫu cho các feature sau.
 
 ---
 
-## 4. Tài liệu & Quy chuẩn cho AI / Thành viên dự án
+## 4. Bắt đầu một dự án mới từ template
 
-Thứ tự ưu tiên khi có mâu thuẫn:
-1. **[.specify/memory/constitution.md](.specify/memory/constitution.md)** — Hiến pháp kiến trúc v5.2.0 (hiệu lực cao nhất).
-2. **[AGENTS.md](AGENTS.md)** (và [CLAUDE.md](CLAUDE.md)) — Quy tắc vận hành thống nhất cho AI (Antigravity & Claude Code).
-3. **`specs/<feature>/`** — Đặc tả, thiết kế và API contract của tính năng đang phát triển.
-4. **[backend/README.md](backend/README.md)** & **[frontend/README.md](frontend/README.md)** — Hướng dẫn chi tiết cho từng ứng dụng.
+1. **Clone / tạo repo từ template** rồi xoá lịch sử git nếu muốn bắt đầu sạch.
+2. **Đổi tên dự án** (hiện tại dùng tên mặc định `clean-architecture-starter`):
+   - `backend/go.mod`: đổi `module clean-architecture-starter/backend` thành tên module của bạn, sau đó cập nhật các import trong `backend/` (ví dụ dùng tìm-và-thay toàn bộ thư mục).
+   - `frontend/package.json`: đổi trường `name`.
+3. **Cập nhật tài liệu**: tiêu đề README này, phần mô tả trong `AGENTS.md` và `.specify/memory/constitution.md` cho phù hợp dự án.
+4. **Thêm feature đầu tiên** theo quy trình Spec Kit (mục 7).
 
 ---
 
@@ -100,6 +115,8 @@ $env:LOG_LEVEL='info'
 go run ./cmd/server
 ```
 
+Xem thêm biến môi trường trong [backend/.env.example](backend/.env.example).
+
 ### Frontend (`frontend/`)
 Yêu cầu: **Node.js `24`** và **npm**
 
@@ -114,9 +131,9 @@ npm run dev
 
 ---
 
-## 6. Cổng chất lượng bắt buộc (Quality Gates)
+## 6. Cổng chất lượng (Quality Gates)
 
-Mọi thay đổi phải vượt qua toàn bộ lệnh kiểm tra trước khi merge:
+Mọi thay đổi phải vượt qua toàn bộ các lệnh sau trước khi merge (CI cũng chạy đúng các bước này):
 
 ```powershell
 # Backend (từ thư mục backend/)
@@ -135,13 +152,12 @@ npm run build
 
 ---
 
-## 7. Quy trình phát triển & Bộ Skills
+## 7. Quy trình phát triển với Spec Kit
 
-Dự án hỗ trợ song song **Antigravity** (`.agents/skills/`) và **Claude Code** (`.claude/skills/`):
+Template hỗ trợ song song **Antigravity** (`.agents/skills/`) và **Claude Code** (`.claude/skills/`):
 
-| Skill / Lệnh | Mục đích |
+| Lệnh | Mục đích |
 | --- | --- |
-| `migrate-mockup-feature` | Quy trình chuẩn chuyển đổi 1 phân hệ từ `mockup/` sang `backend/` + `frontend/` |
 | `/speckit-specify` | Viết đặc tả nghiệp vụ (`specs/<id>-<feature>/spec.md`) |
 | `/speckit-clarify` | Làm rõ các điểm mơ hồ trong đặc tả trước khi thiết kế |
 | `/speckit-plan` | Lập kế hoạch kỹ thuật, `data-model.md`, API `contracts/` và Constitution Check |
@@ -150,6 +166,12 @@ Dự án hỗ trợ song song **Antigravity** (`.agents/skills/`) và **Claude C
 | `/speckit-analyze` / `/speckit-converge` | Kiểm tra nhất quán giữa spec–plan–tasks–code |
 | `/speckit-constitution` | Cập nhật Hiến pháp dự án (kèm Sync Impact Report) |
 
+Thứ tự ưu tiên tài liệu khi có mâu thuẫn:
+1. [.specify/memory/constitution.md](.specify/memory/constitution.md) — Hiến pháp kiến trúc (hiệu lực cao nhất).
+2. [AGENTS.md](AGENTS.md) / [CLAUDE.md](CLAUDE.md) — Quy tắc vận hành cho AI.
+3. `specs/<feature>/` — Đặc tả, thiết kế và API contract của feature.
+4. [backend/README.md](backend/README.md) & [frontend/README.md](frontend/README.md) — Hướng dẫn chi tiết từng ứng dụng.
+
 **Quy ước triển khai & Git**:
-- Thay đổi chạm cả hai phía tuân thủ thứ tự: **Contract (`specs/<feature>/contracts/`) → Backend → Frontend**.
-- Commit theo chuẩn **Conventional Commits** (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`), khuyến khích kèm scope `backend` hoặc `frontend` (ví dụ `feat(backend): add project module`).
+- Thay đổi chạm cả hai phía theo thứ tự: **Contract (`specs/<feature>/contracts/`) → Backend → Frontend**.
+- Commit theo **Conventional Commits** (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`), khuyến khích kèm scope `backend` hoặc `frontend` (ví dụ `feat(backend): add user module`).

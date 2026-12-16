@@ -58,7 +58,7 @@ specs/001-project-foundation/
 ### Source Code (repository root)
 
 ```text
-land-clearance-management/
+clean-architecture-starter/
 ├── .github/workflows/ci.yml
 ├── backend/
 │   ├── README.md

@@ -4,10 +4,10 @@ import (
 	"os"
 	"strconv"
 
+	"clean-architecture-starter/backend/internal/app"
+	"clean-architecture-starter/backend/internal/config"
+	"clean-architecture-starter/backend/pkg/logger"
 	"go.uber.org/zap"
-	"land-clearance-management/backend/internal/app"
-	"land-clearance-management/backend/internal/config"
-	"land-clearance-management/backend/pkg/logger"
 )
 
 func main() {

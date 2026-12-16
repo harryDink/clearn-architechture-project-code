@@ -1,11 +1,11 @@
 package app
 
 import (
+	"clean-architecture-starter/backend/internal/config"
+	"clean-architecture-starter/backend/pkg/middleware"
+	"clean-architecture-starter/backend/pkg/server"
 	"github.com/gofiber/fiber/v3"
 	"go.uber.org/zap"
-	"land-clearance-management/backend/internal/config"
-	"land-clearance-management/backend/pkg/middleware"
-	"land-clearance-management/backend/pkg/server"
 )
 
 func New(cfg config.Config, logger *zap.Logger) *fiber.App {

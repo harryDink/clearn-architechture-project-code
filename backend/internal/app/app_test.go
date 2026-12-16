@@ -4,8 +4,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"clean-architecture-starter/backend/internal/config"
 	"go.uber.org/zap"
-	"land-clearance-management/backend/internal/config"
 )
 
 func TestNewWithoutListener(t *testing.T) {

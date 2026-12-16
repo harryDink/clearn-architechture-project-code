@@ -1,10 +1,10 @@
 ---
-description: Quy tắc làm việc thống nhất cho mọi AI agent trong dự án Land Clearance Management.
+description: Quy tắc làm việc thống nhất cho mọi AI agent trong Clean Architecture Starter.
 ---
 
-# AGENTS.md — Land Clearance Management
+# AGENTS.md — Clean Architecture Starter
 
-Tài liệu này là **điểm vào thống nhất (Single Source of Truth)** cho AI khi làm việc trên repository `land-clearance-management` (Hệ thống Quản lý Giải phóng Mặt bằng).
+Tài liệu này là **điểm vào thống nhất (Single Source of Truth)** cho AI khi làm việc trên repository `clean-architecture-starter` — bộ khung dùng chung (Go Clean Architecture + Next.js Feature-Based), không gắn với nghiệp vụ cụ thể nào.
 
 ## 1. Thứ tự ưu tiên nguồn sự thật
 
@@ -13,26 +13,19 @@ Khi có mâu thuẫn giữa các tài liệu, áp dụng đúng thứ tự ưu t
 1. **`.specify/memory/constitution.md`** — Hiến pháp kiến trúc (hiệu lực cao nhất, bắt buộc tuân thủ).
 2. **`AGENTS.md`** (file này) — Tóm tắt vận hành nhanh cho AI.
 3. **`specs/<feature>/`** — Đặc tả (`spec.md`), thiết kế (`plan.md`, `data-model.md`, `contracts/`), danh sách việc (`tasks.md`) của feature hiện tại.
-4. **`mockup/`** — **CHỈ ĐỌC (Read-only)**: nguyên mẫu nghiệp vụ & UI cũ để tham khảo khi xây dựng lại tính năng.
-
-> **CẢNH BÁO QUAN TRỌNG VỀ `mockup/`**:
-> - **KHÔNG** chỉnh sửa code trong `mockup/` trừ khi người dùng yêu cầu tường minh.
-> - **KHÔNG** áp dụng `mockup/AI_RULES.md` (file này thuộc prototype cũ dùng Next.js 15, Tailwind v3, React Context, gọi `fetch` trực tiếp — **mâu thuẫn hoàn toàn** với kiến trúc sản phẩm).
-> - **KHÔNG** import bất kỳ file nào từ `mockup/` vào `frontend/` hoặc `backend/`.
 
 ## 2. Cấu trúc Repository
 
 ```text
-land-clearance-management/
+clean-architecture-starter/
 ├── AGENTS.md                  # Rule gốc cho Antigravity & các AI agent
 ├── CLAUDE.md                  # Điểm vào cho Claude Code (trỏ về AGENTS.md)
-├── .agents/skills/            # Skills cho Antigravity (Spec Kit + dự án)
+├── .agents/skills/            # Skills cho Antigravity (Spec Kit)
 ├── .claude/skills/            # Skills đồng bộ cho Claude Code
 ├── .specify/                  # Spec Kit (constitution.md, templates, scripts)
 ├── specs/                     # Spec, plan, contracts, tasks theo từng feature
 ├── backend/                   # Ứng dụng Backend sản phẩm (Go + Fiber v3 + GORM + PostgreSQL + zap)
-├── frontend/                  # Ứng dụng Frontend sản phẩm (Next.js 16 + React 19 + Tailwind v4)
-└── mockup/                    # [CHỈ ĐỌC] Nguyên mẫu nghiệp vụ & UI GPMB tham khảo
+└── frontend/                  # Ứng dụng Frontend sản phẩm (Next.js 16 + React 19 + Tailwind v4)
 ```
 
 ## 3. Quy tắc Backend (`backend/`)
@@ -83,7 +76,6 @@ land-clearance-management/
 
 - **Luồng phát triển feature (Spec Kit)**:
   `/speckit-specify` → `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-implement`
-- **Migrate tính năng từ `mockup/`**: Kích hoạt skill **`migrate-mockup-feature`** để phân tích domain từ `mockup/`, lập spec/contract và xây dựng lại đúng chuẩn vào `backend/` + `frontend/`.
 - **Đồng bộ Skills giữa 2 công cụ**: Repo hỗ trợ song song Antigravity (`.agents/skills/`) và Claude Code (`.claude/skills/`). Khi thêm hoặc sửa skill tùy chỉnh của dự án, cập nhật đồng bộ cả hai thư mục.
 - **Lưu ý Windows**: Các script của Spec Kit nằm trong `.specify/scripts/bash/` (cần Git Bash hoặc WSL nếu chạy trực tiếp); các lệnh build/test thông thường chạy bằng PowerShell.
 

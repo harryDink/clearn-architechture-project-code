@@ -1,19 +1,16 @@
 <!--
 Sync Impact Report
 ==================
-Version change: 5.1.0 → 5.2.0
-Bump rationale: MINOR — chuyển định danh dự án sang Land Clearance Management và bổ sung ngoại lệ
-cho thư mục tham khảo chỉ đọc `mockup/` trong Nguyên tắc I và Cấu trúc thư mục chuẩn. Không quy tắc
-kiến trúc hay kiểm thử nào bị gỡ bỏ hoặc nới lỏng.
+Version change: 5.2.0 → 5.2.1
+Bump rationale: PATCH — chuyển repository thành bộ khung dùng chung (Clean Architecture Starter):
+đổi định danh dự án và gỡ bỏ ngoại lệ thư mục tham khảo `mockup/` (thư mục này không còn tồn tại).
+Không quy tắc kiến trúc hay kiểm thử nào bị thay đổi hoặc nới lỏng.
 
 Modified principles:
-  - I. Tách biệt Frontend / Backend:
-      + Bổ sung ngoại lệ cho thư mục `mockup/` (nguyên mẫu Next.js cũ) tồn tại song song làm tài
-        liệu tham khảo nghiệp vụ và UI dạng chỉ đọc; cấm sửa code sản phẩm trong `mockup/`, cấm
-        import chéo từ `frontend/` hoặc `backend/` vào `mockup/`, và cấm áp dụng `mockup/AI_RULES.md`.
+  - I. Tách biệt Frontend / Backend: gỡ ngoại lệ `mockup/`.
 Modified sections:
-  - Tiêu đề Constitution (Hanu Gate → Land Clearance Management).
-  - Cấu trúc thư mục chuẩn (đổi root sang `land-clearance-management/`, bổ sung `mockup/` chỉ đọc).
+  - Tiêu đề Constitution (Land Clearance Management → Clean Architecture Starter).
+  - Cấu trúc thư mục chuẩn (đổi root sang `clean-architecture-starter/`, bỏ `mockup/`).
 Added sections: none
 Removed sections: none
 
@@ -25,18 +22,13 @@ Templates requiring updates:
 Follow-up TODOs: none
 -->
 
-# Land Clearance Management Constitution
+# Clean Architecture Starter Constitution
 
 ## Core Principles
 
 ### I. Tách biệt Frontend / Backend
 
 - Repository MUST gồm đúng hai ứng dụng sản phẩm ở thư mục gốc: `frontend/` (Next.js) và `backend/` (Go).
-- **Ngoại lệ thư mục tham khảo `mockup/`**: Thư mục `mockup/` chứa nguyên mẫu giao diện & nghiệp vụ Giải phóng mặt bằng trước đây, được giữ lại với vai trò **tài liệu tham khảo chỉ đọc (read-only)**.
-  - MUST NOT chỉnh sửa code trong `mockup/` trong quá trình phát triển tính năng mới (trừ khi người dùng yêu cầu tường minh).
-  - `frontend/` và `backend/` MUST NOT import hoặc phụ thuộc vào bất kỳ file nào trong `mockup/`.
-  - `mockup/AI_RULES.md` đã lỗi thời đối với ứng dụng sản phẩm và MUST NOT được dùng làm quy tắc cho `frontend/` hay `backend/`.
-  - `mockup/` KHÔNG thuộc phạm vi cổng chất lượng CI của ứng dụng sản phẩm và sẽ được gỡ bỏ sau khi hoàn tất chuyển đổi nghiệp vụ.
 - Mỗi ứng dụng sản phẩm (`frontend/`, `backend/`) MUST tự chứa đầy đủ: dependency manifest riêng (`package.json` / `go.mod`), cấu hình,
   script build/test và README riêng. Không có code dùng chung được import chéo giữa hai thư mục.
 - Frontend và backend MUST chỉ giao tiếp qua HTTP API (JSON) do backend công bố. Frontend MUST NOT
@@ -273,14 +265,13 @@ bắt buộc là lưới an toàn để hai codebase độc lập thay đổi m�
 **Cấu trúc thư mục chuẩn**:
 
 ```text
-land-clearance-management/
-├── .agents/skills/                   # Skills cho Antigravity (Spec Kit + dự án)
+clean-architecture-starter/
+├── .agents/skills/                   # Skills cho Antigravity (Spec Kit)
 ├── .claude/skills/                   # Skills đồng bộ cho Claude Code
 ├── .specify/                         # Spec Kit: constitution, templates, scripts
 ├── AGENTS.md                         # Quy tắc gốc thống nhất cho AI (Single Source of Truth)
 ├── CLAUDE.md                         # Điểm vào cho Claude Code (tham chiếu AGENTS.md)
 ├── specs/                            # Đặc tả, plan, tasks, API contracts theo từng feature
-├── mockup/                           # [CHỈ ĐỌC] Nguyên mẫu UI & nghiệp vụ GPMB tham khảo
 ├── backend/
 │   ├── cmd/server/main.go            # entrypoint, composition root
 │   ├── internal/
@@ -410,4 +401,4 @@ land-clearance-management/
 - Tuân thủ được kiểm tra tại Constitution Check của mỗi `plan.md` và trong review pull request.
   Mọi vi phạm có chủ đích MUST được biện minh trong Complexity Tracking.
 
-**Version**: 5.2.0 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-08
+**Version**: 5.2.1 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-16
